@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日常手帐</title>
+<meta name="claude:search" content="极简打字机风格的每日手帐网页。按日期记录气味、待办和随笔，自动保存在本机浏览器，可翻看往日。米白纸张与细黑线，药房标签气质。journal, planner.">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9e4d8;--paper:#f8f5ec;--ink:#1c1b18;--mute:#706b5e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151411;--paper:#22201b;--ink:#ece7d9;--mute:#a39d8d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151411;--paper:#22201b;--ink:#ece7d9;--mute:#a39d8d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/28px "Courier Prime","Songti SC",monospace}
+main{max-width:520px;margin:auto;padding:24px 16px}
+.sheet{background:var(--paper);border:1px solid var(--ink);padding:20px}
+header{border-bottom:3px double var(--ink);padding-bottom:12px}
+h1{font-size:1.8rem;line-height:1.3;margin:0;letter-spacing:.25em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ink);padding:8px 0}
+input,textarea,button{font:inherit;color:var(--ink);background:transparent;border:0}
+input:not([type]),textarea{width:100%}
+input:not([type]){border-bottom:1px dotted var(--mute)}
+textarea{height:224px;resize:vertical;background:repeating-linear-gradient(transparent 0 27px,var(--mute) 27px 28px);background-attachment:local}
+button{border:1px solid var(--ink);padding:0 12px;cursor:pointer}
+label{display:block;margin-top:18px}
+.t{display:flex;gap:10px;align-items:center}
+.m{color:var(--mute);font-size:.85rem}
+</style>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<main>
+<div class="sheet">
+<header><h1>日常手帐</h1><div class="m">一日一页，现写现存</div></header>
+<div class="row"><button id="prev">前一天</button><input type="date" id="date" aria-label="日期"><button id="next">后一天</button></div>
+<label>记录人<input id="who"></label>
+<label>今日气味<input id="scent" placeholder="雨后、咖啡、旧书"></label>
+<label>今日三件事</label>
+<div id="todo"></div>
+<label for="note">随笔</label><textarea id="note"></textarea>
+<p class="m" id="status">内容只保存在当前浏览器。</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let db={};try{db=JSON.parse(localStorage.getItem('journal'))||{}}catch(e){}
+for(let i=0;i<3;i++)$('todo').insertAdjacentHTML('beforeend',`<div class="t"><input type="checkbox" id="c${i}" aria-label="完成"><input id="t${i}" aria-label="第${i+1}件事"></div>`);
+const F=['scent','note','t0','t1','t2'],C=['c0','c1','c2'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let day=iso(new Date());
+function load(){$('date').value=day;const e=db[day]||{};F.forEach(k=>$(k).value=e[k]||'');C.forEach(k=>$(k).checked=!!e[k]);$('who').value=db.who||''}
+function save(){const e={};F.forEach(k=>e[k]=$(k).value);C.forEach(k=>e[k]=$(k).checked);db[day]=e;db.who=$('who').value;
+ try{localStorage.setItem('journal',JSON.stringify(db));$('status').textContent='已保存到当前浏览器。'}catch(err){$('status').textContent='无法保存，请另行复制备份。'}}
+function move(n){const d=new Date(day+'T12:00');d.setDate(d.getDate()+n);day=iso(d);load()}
+[...F,'who',...C].forEach(k=>$(k).oninput=save);
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('date').onchange=()=>{if($('date').value){day=$('date').value;load()}};
+load();
+</script>
+</body>
+</html>
